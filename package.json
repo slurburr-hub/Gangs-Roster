@@ -1,0 +1,23 @@
+{
+  "name": "gang-roster",
+  "version": "1.0.0",
+  "description": "โปรแกรมเช็คชื่อแก๊ง FiveM รายเดือน",
+  "main": "main.js",
+  "license": "MIT",
+  "author": "your-name",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.example.gangroster",
+    "productName": "Gang Roster",
+    "files": ["main.js", "index.html", "package.json"],
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+  }
+}

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>เช็คชื่อแกงค์ FiveM</title>
+<meta name="claude:search" content="Thai-language monthly attendance roster for a FiveM roleplay gang. Add and edit members, mark present, late, leave or absent per day, track money collected, notes and pinned members. Customizable animated or image backgrounds. Like a gang attendance sheet or member tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap">
+<style>
+:root{color-scheme:dark;--acc:#ff3b6b;--panel:rgba(14,14,24,.78);--line:rgba(255,255,255,.12);--text:#f2f2f7;--muted:#9a9ab0;--m:#22c55e;--s:#f59e0b;--l:#3b82f6;--a:#ef4444;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:Kanit,system-ui,sans-serif;background:#0b0b14;color:var(--text);min-height:100vh}
+#bg,#dim,#fx{position:fixed;inset:0;z-index:-3}
+#fx{z-index:-2;pointer-events:none}
+#dim{z-index:-1;background:#000;pointer-events:none}
+.bg-grad{background:linear-gradient(120deg,#1a0b2e,#3d0b3b,#0b2a4a,#0b3d2e,#1a0b2e);background-size:400% 400%;animation:flow 18s ease infinite}
+@keyframes flow{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+.bg-aurora{background:#07071a;overflow:hidden}
+.bg-aurora::before,.bg-aurora::after{content:"";position:absolute;width:70vmax;height:70vmax;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 20s ease-in-out infinite alternate}
+.bg-aurora::before{background:var(--acc);left:-20vmax;top:-20vmax}
+.bg-aurora::after{background:#2563eb;right:-20vmax;bottom:-20vmax;animation-delay:-8s}
+@keyframes drift{to{transform:translate(35vmax,25vmax) scale(1.2)}}
+.bg-grid{background:#080814;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;animation:gridmove 4s linear infinite}
+@keyframes gridmove{to{background-position:0 48px,48px 0}}
+.bg-none,.bg-stars,.bg-rain{background:#090912}
+.bg-img{background-size:cover;background-position:center}
+.wrap{max-width:1500px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{margin:0;font-size:1.5rem;font-weight:600;text-shadow:0 0 18px var(--acc)}
+h1 span{color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(8px);padding:10px 12px;margin-bottom:10px}
+button,input,select,textarea{font:inherit;color:var(--text)}
+button{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.arm{background:var(--a);border-color:var(--a)}
+input,select,textarea{background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:0}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
+.month{font-size:1.15rem;min-width:150px;text-align:center;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.08);font-size:.9rem}
+.chip b{font-weight:600}
+.tw{overflow-x:auto;border-radius:12px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(8px)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.88rem}
+th,td{padding:4px 5px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+thead th{position:sticky;top:0;background:#14142a;z-index:2;font-weight:400;color:var(--muted)}
+th.today{color:var(--acc);font-weight:600}
+th.dh{cursor:pointer}
+.nm{position:sticky;left:0;background:#14142a;z-index:1;text-align:left;min-width:150px;max-width:190px}
+thead .nm{z-index:3}
+tr.pinned .nm{box-shadow:inset 3px 0 var(--acc)}
+.nm input{width:100%;background:transparent;border-color:transparent;padding:3px 6px}
+.nm input:hover{border-color:var(--line)}
+.c{width:30px;height:28px;border-radius:6px;cursor:pointer;user-select:none;font-size:.78rem;line-height:28px;background:rgba(255,255,255,.05);color:var(--muted)}
+.c:hover{outline:1px solid var(--acc)}
+.c.m{background:var(--m);color:#04210f}.c.s{background:var(--s);color:#2a1a00}.c.l{background:var(--l);color:#fff}.c.a{background:var(--a);color:#fff}
+.sc{font-weight:600}
+.sc.m{color:var(--m)}.sc.s{color:var(--s)}.sc.l{color:var(--l)}.sc.a{color:var(--a)}
+.money{width:92px;text-align:right}
+.note{width:200px}
+.pin{background:none;border:none;font-size:1.05rem;padding:2px 6px;opacity:.4}
+.pin.on{opacity:1}
+tfoot td{background:#14142a;font-weight:600}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:8px 2px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.panel{display:none;gap:10px 16px;flex-wrap:wrap;align-items:center}
+.panel.open{display:flex}
+.panel label{display:flex;gap:6px;align-items:center;font-size:.9rem}
+.empty{padding:30px;color:var(--muted)}
+dialog{background:#14142a;color:var(--text);border:1px solid var(--line);border-radius:12px;width:min(560px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog textarea{width:100%;height:220px;font-size:.8rem}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--acc);padding:8px 16px;border-radius:99px;opacity:0;transition:.3s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="bg"></div><canvas id="fx"></canvas><div id="dim"></div>
+<div class="wrap">
+<header>
+  <h1>🔫 เช็คชื่อแก๊ง <span>FiveM</span></h1>
+  <div class="bar">
+    <button id="prev">◀</button><div class="month" id="mlabel"></div><button id="next">▶</button>
+    <button id="today">เดือนนี้</button>
+    <button id="tset">🎨 ตั้งค่า</button>
+    <button id="tdata">💾 สำรองข้อมูล</button>
+  </div>
+</header>
+
+<div class="card panel" id="set">
+  <label>พื้นหลัง
+    <select id="bgt">
+      <option value="grad">ไล่สีเคลื่อนไหว</option>
+      <option value="aurora">ออโรร่า</option>
+      <option value="grid">กริดนีออน</option>
+      <option value="stars">อนุภาคลอย</option>
+      <option value="rain">ฝนตก</option>
+      <option value="img">รูป / GIF ของฉัน</option>
+      <option value="none">พื้นเรียบ</option>
+    </select>
+  </label>
+  <label>URL รูป/GIF <input id="bgu" placeholder="https://..." style="width:200px"></label>
+  <label>หรืออัปโหลด <input type="file" id="bgf" accept="image/*" style="max-width:190px"></label>
+  <label>ความมืด <input type="range" id="dimr" min="0" max="85" value="45"></label>
+  <label>สีหลัก <input type="color" id="acc" value="#ff3b6b"></label>
+</div>
+
+<div class="card bar">
+  <input id="newn" placeholder="ชื่อสมาชิกใหม่ (เช่น Tony_Soprano)" style="flex:1;min-width:180px">
+  <button class="pri" id="add">＋ เพิ่มรายชื่อ</button>
+  <input id="q" placeholder="🔍 ค้นหา" style="width:150px">
+  <div class="stats" id="stats"></div>
+</div>
+
+<div class="legend">
+  <span>คลิกช่องเพื่อเปลี่ยนสถานะ · คลิกเลขวันที่เพื่อเช็ค "มา" ให้ทุกคนที่ยังว่างในวันนั้น</span>
+  <span><i style="background:var(--m)"></i>มา</span>
+  <span><i style="background:var(--s)"></i>สาย</span>
+  <span><i style="background:var(--l)"></i>ลา</span>
+  <span><i style="background:var(--a)"></i>ขาด</span>
+</div>
+<div class="tw"><table id="tbl"></table></div>
+</div>
+
+<dialog id="dlg">
+  <p style="margin-top:0">คัดลอกข้อมูลนี้เก็บไว้ หรือวางข้อมูลเก่าแล้วกด "นำเข้า"</p>
+  <textarea id="json"></textarea>
+  <div class="bar" style="margin-top:10px;justify-content:flex-end">
+    <button id="copy">คัดลอก</button><button class="pri" id="imp">นำเข้า (ทับข้อมูลเดิม)</button><button id="close">ปิด</button>
+  </div>
+</dialog>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const KEY='gangRoster.v1';
+const ST=['','m','s','l','a'], LB={m:'มา',s:'สาย',l:'ลา',a:'ขาด'};
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=S||{members:[],months:{},bg:{t:'grad',url:'',dim:45},acc:'#ff3b6b'};
+const now=new Date();
+let ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+let filter='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('บันทึกไม่ได้ (รูปใหญ่เกินไป ลองใช้ URL แทน)')}}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+const M=()=>S.months[ym]||(S.months[ym]={});
+const rec=id=>M()[id]||(M()[id]={d:{},money:0,paid:false,note:''});
+const dim=()=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m,0).getDate()};
+const mlabel=()=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'})};
+const fmt=n=>Number(n||0).toLocaleString('th-TH');
+const count=(r,k)=>Object.values(r.d).filter(v=>v===k).length;
+
+function render(){
+  $('#mlabel').textContent=mlabel();
+  const N=dim(), td=(now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')===ym)?now.getDate():0;
+  let list=S.members.filter(m=>m.name.toLowerCase().includes(filter));
+  list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
+  let h='<thead><tr><th>📌</th><th class="nm">ชื่อ</th>';
+  for(let d=1;d<=N;d++)h+=`<th class="dh ${d===td?'today':''}" data-day="${d}">${d}</th>`;
+  h+='<th>มา</th><th>สาย</th><th>ลา</th><th>ขาด</th><th>เงิน (฿)</th><th>จ่ายแล้ว</th><th>Note</th><th></th></tr></thead><tbody>';
+  if(!list.length)h+=`<tr><td colspan="${N+9}" class="empty">ยังไม่มีรายชื่อ — พิมพ์ชื่อด้านบนแล้วกด "เพิ่มรายชื่อ"</td></tr>`;
+  for(const m of list){
+    const r=rec(m.id);
+    h+=`<tr class="${m.pin?'pinned':''}" data-id="${m.id}"><td><button class="pin ${m.pin?'on':''}" data-act="pin" title="ปักหมุด">📌</button></td>`;
+    h+=`<td class="nm"><input data-f="name" value="${esc(m.name)}"></td>`;
+    for(let d=1;d<=N;d++){const v=r.d[d]||'';h+=`<td><div class="c ${v}" data-act="cell" data-d="${d}">${LB[v]||''}</div></td>`}
+    for(const k of ['m','s','l','a'])h+=`<td class="sc ${k}" data-k="${k}">${count(r,k)}</td>`;
+    h+=`<td><input class="money" type="number" min="0" data-f="money" value="${r.money||''}" placeholder="0"></td>`;
+    h+=`<td><input type="checkbox" data-f="paid" ${r.paid?'checked':''}></td>`;
+    h+=`<td><input class="note" data-f="note" value="${esc(r.note)}" placeholder="บันทึก..."></td>`;
+    h+=`<td><button data-act="del" title="ลบสมาชิก">🗑</button></td></tr>`;
+  }
+  h+=`</tbody><tfoot><tr><td></td><td class="nm">รวมทั้งเดือน</td><td colspan="${N}"></td><td id="fm"></td><td id="fs"></td><td id="fl"></td><td id="fa"></td><td id="ft" colspan="2"></td><td colspan="3" id="fp"></td></tr></tfoot>`;
+  $('#tbl').innerHTML=h;
+  sums();
+}
+function sums(){
+  const t={m:0,s:0,l:0,a:0};let money=0,paid=0;
+  for(const m of S.members){const r=M()[m.id];if(!r)continue;for(const k in t)t[k]+=count(r,k);money+=+r.money||0;if(r.paid)paid+=+r.money||0}
+  $('#stats').innerHTML=`<span class="chip">👥 <b>${S.members.length}</b> คน</span><span class="chip">💰 รวม <b>${fmt(money)}</b></span><span class="chip">✅ จ่ายแล้ว <b>${fmt(paid)}</b></span><span class="chip">⏳ ค้าง <b>${fmt(money-paid)}</b></span>`;
+  const set=(i,v)=>{const e=$(i);if(e)e.textContent=v};
+  set('#fm',t.m);set('#fs',t.s);set('#fl',t.l);set('#fa',t.a);
+  set('#ft','รวมเงิน '+fmt(money));set('#fp','ค้าง '+fmt(money-paid));
+}
+function rowSums(tr){
+  const r=rec(tr.dataset.id);
+  tr.querySelectorAll('.sc').forEach(e=>e.textContent=count(r,e.dataset.k));
+}
+
+$('#tbl').addEventListener('click',e=>{
+  const dh=e.target.closest('.dh');
+  if(dh){const d=dh.dataset.day;S.members.forEach(m=>{const r=rec(m.id);if(!r.d[d])r.d[d]='m'});save();render();return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const tr=b.closest('tr'),id=tr.dataset.id,act=b.dataset.act;
+  if(act==='cell'){const r=rec(id),d=b.dataset.d,i=(ST.indexOf(r.d[d]||'')+1)%ST.length;
+    if(ST[i])r.d[d]=ST[i];else delete r.d[d];
+    b.className='c '+ST[i];b.textContent=LB[ST[i]]||'';rowSums(tr);sums();save()}
+  else if(act==='pin'){const m=S.members.find(x=>x.id===id);m.pin=!m.pin;save();render()}
+  else if(act==='del'){
+    if(b.dataset.armed){S.members=S.members.filter(x=>x.id!==id);for(const k in S.months)delete S.months[k][id];save();render();toast('ลบแล้ว')}
+    else{b.dataset.armed=1;b.classList.add('arm');b.textContent='แน่ใจ?';setTimeout(()=>{b.dataset.armed='';b.classList.remove('arm');b.textContent='🗑'},2500)}
+  }
+});
+$('#tbl').addEventListener('input',e=>{
+  const f=e.target.dataset.f;if(!f)return;
+  const id=e.target.closest('tr').dataset.id;
+  if(f==='name'){S.members.find(x=>x.id===id).name=e.target.value}
+  else{const r=rec(id);r[f]=f==='paid'?e.target.checked:f==='money'?(+e.target.value||0):e.target.value}
+  save();if(f==='money'||f==='paid')sums();
+});
+
+function addMember(){
+  const v=$('#newn').value.trim();if(!v)return;
+  S.members.push({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:v,pin:false});
+  $('#newn').value='';save();render();
+}
+$('#add').onclick=addMember;
+$('#newn').onkeydown=e=>{if(e.key==='Enter')addMember()};
+$('#q').oninput=e=>{filter=e.target.value.toLowerCase();render()};
+function shift(n){const[y,m]=ym.split('-').map(Number);const d=new Date(y,m-1+n,1);ym=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');render()}
+$('#prev').onclick=()=>shift(-1);$('#next').onclick=()=>shift(1);
+$('#today').onclick=()=>{ym=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');render()};
+$('#tset').onclick=()=>$('#set').classList.toggle('open');
+
+/* background + effects */
+const cv=$('#fx'),cx=cv.getContext('2d');let raf,pts=[];
+function fx(type){
+  cancelAnimationFrame(raf);cx.clearRect(0,0,cv.width,cv.height);
+  if(type!=='stars'&&type!=='rain')return;
+  cv.width=innerWidth;cv.height=innerHeight;
+  pts=Array.from({length:type==='rain'?130:90},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,v:type==='rain'?5+Math.random()*7:.3+Math.random()*.8,r:Math.random()*1.8+.5}));
+  (function f(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    const c=getComputedStyle(document.documentElement).getPropertyValue('--acc');cx.fillStyle=cx.strokeStyle=c;
+    for(const p of pts){p.y+=p.v;if(p.y>cv.height+20){p.y=-20;p.x=Math.random()*cv.width}
+      if(type==='rain'){cx.globalAlpha=.45;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(p.x-1,p.y+p.v*3);cx.stroke()}
+      else{cx.globalAlpha=.8;cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}}
+    raf=requestAnimationFrame(f);
+  })();
+}
+function applyBg(){
+  const b=S.bg,el=$('#bg');
+  el.className='bg-'+b.t;el.style.backgroundImage='';
+  if(b.t==='img'&&b.url){el.style.backgroundImage=`url("${b.url.replace(/"/g,'%22')}")`}
+  $('#dim').style.opacity=b.dim/100;
+  document.documentElement.style.setProperty('--acc',S.acc);
+  $('#bgt').value=b.t;$('#dimr').value=b.dim;$('#acc').value=S.acc;
+  $('#bgu').value=b.url&&!b.url.startsWith('data:')?b.url:'';
+  fx(b.t);
+}
+$('#bgt').onchange=e=>{S.bg.t=e.target.value;save();applyBg()};
+$('#bgu').onchange=e=>{S.bg.url=e.target.value.trim();S.bg.t='img';save();applyBg()};
+$('#dimr').oninput=e=>{S.bg.dim=+e.target.value;$('#dim').style.opacity=S.bg.dim/100;save()};
+$('#acc').oninput=e=>{S.acc=e.target.value;document.documentElement.style.setProperty('--acc',S.acc);save()};
+$('#bgf').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{S.bg.url=r.result;S.bg.t='img';save();applyBg();if(f.size>3e6)toast('ไฟล์ใหญ่ อาจบันทึกไม่ได้ — แนะนำให้ใช้ URL')};
+  r.readAsDataURL(f);
+};
+addEventListener('resize',()=>{if(S.bg.t==='stars'||S.bg.t==='rain')fx(S.bg.t)});
+
+/* backup */
+$('#tdata').onclick=()=>{const{bg,...rest}=S;$('#json').value=JSON.stringify(rest);$('#dlg').showModal()};
+$('#close').onclick=()=>$('#dlg').close();
+$('#copy').onclick=()=>{$('#json').select();try{navigator.clipboard.writeText($('#json').value);toast('คัดลอกแล้ว')}catch(e){toast('กด Ctrl+C เพื่อคัดลอก')}};
+$('#imp').onclick=()=>{
+  try{const o=JSON.parse($('#json').value);if(!Array.isArray(o.members)||typeof o.months!=='object')throw 0;
+    S.members=o.members;S.months=o.months;if(o.acc)S.acc=o.acc;save();applyBg();render();$('#dlg').close();toast('นำเข้าแล้ว')}
+  catch(e){toast('ข้อมูลไม่ถูกต้อง')}
+};
+
+applyBg();render();
+</script>
+</body>
+</html>
